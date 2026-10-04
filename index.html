@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CASSP: Channel Attention with Spatial Structure Preservation through QKV Decomposition.">
+  <title>CASSP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="wordmark" href="#top">CASSP</a>
+
+
+  <nav aria-label="Primary navigation">
+    <a href="#overview">Overview</a>
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#paper">Paper</a>
+  </nav>
+</div>
+
+
+  </header>
+
+  <main id="top" class="wrap">
+
+
+<section class="hero">
+
+  <h1>
+    CASSP - Channel Attention with Spatial Structure Preservation
+    <br>
+    through QKV Decomposition
+  </h1>
+
+  <div class="venue">Computer Vision</div>
+
+  <div class="authors" aria-label="Authors and affiliations">
+
+    <div class="author">
+      <span class="author-name">Guilherme D. N. de Abreu</span>
+      <span class="author-affiliation">University of São Paulo</span>
+    </div>
+
+    <div class="author">
+      <span class="author-name">Nina S. T. Hirata</span>
+      <span class="author-affiliation">University of São Paulo</span>
+    </div>
+
+  </div>
+
+  <div class="links">
+    <a class="button" href="#paper">Paper</a>
+  </div>
+
+</section>
+
+
+<figure class="figure teaser">
+  <img
+    src="figs/teaser.png"
+    alt="Comparison between conventional channel attention and CASSP."
+  >
+
+  <figcaption>
+    CASSP preserves the spatial structure of feature maps while computing
+    location-wise channel attention with linear complexity.
+  </figcaption>
+</figure>
+
+
+<section class="section" id="overview">
+
+  <h2>Overview</h2>
+
+  <p class="lede">
+    Lightweight channel attention mechanisms such as SENet, CBAM, and ECA-Net
+    typically compress spatial dimensions into a single descriptor, assigning
+    one attention weight to each channel. While computationally efficient,
+    this makes the modulation uniform across all spatial locations.
+  </p>
+
+  <p>
+    <strong>Channel Attention with Spatial Structure Preservation (CASSP)</strong>
+    explores an intermediate alternative between conventional channel attention
+    and full spatial self-attention. Instead of collapsing the spatial dimensions,
+    CASSP maintains the spatial structure of each channel and produces
+    location-wise channel attention maps.
+  </p>
+
+  <p>
+    CASSP is inspired by the Query-Key-Value decomposition used in Transformer
+    architectures. Three depthwise convolutions generate spatially structured
+    Query, Key, and Value representations. Cross-channel information is then
+    aggregated without constructing a quadratic token-to-token attention matrix.
+  </p>
+
+  <div class="key-points" aria-label="Main properties of CASSP">
+
+    <div>
+      <strong>Spatially structured</strong>
+      <span>Attention weights vary across spatial locations within each channel.</span>
+    </div>
+
+    <div>
+      <strong>Lightweight</strong>
+      <span>Uses depthwise convolutions with linear parameter complexity in the number of channels.</span>
+    </div>
+
+    <div>
+      <strong>QKV Modulation</strong>
+      <span>Uses Query, Key, and Value representations while retaining the locality of CNNs.</span>
+    </div>
+
+  </div>
+
+</section>
+
+
+<section class="section" id="method">
+
+  <h2>Method</h2>
+
+  <p>
+    CASSP starts from an input feature map and optionally reduces its spatial
+    resolution before computing attention. Three independent depthwise
+    convolutions generate the Query, Key, and Value representations while
+    preserving the spatial organization of each channel.
+  </p>
+
+  <figure class="figure">
+    <img
+      src="figs/method.png"
+      alt="CASSP architecture and QKV-based attention computation."
+    >
+
+    <figcaption>
+      CASSP preserves spatial structure throughout the attention computation.
+      Query, Key, and Value maps are generated independently for each channel,
+      followed by cross-channel Key aggregation and spatially varying gating.
+    </figcaption>
+  </figure>
+
+  <div class="method-properties">
+
+    <p>
+      <strong>Spatial structure preservation.</strong>
+      Unlike global pooling-based channel attention, CASSP retains a
+      two-dimensional representation throughout the attention computation.
+      Consequently, different spatial regions can receive different
+      channel-wise modulation.
+    </p>
+
+    <p>
+      <strong>QKV decomposition.</strong>
+      Query, Key, and Value representations are generated using independent
+      depthwise convolutions. For each channel, its Query representation is
+      combined element-wise with an aggregated Key representation from the
+      other channels.
+    </p>
+
+    <p>
+      <strong>Efficient computation.</strong>
+      The module avoids constructing a dense spatial attention matrix.
+      Its three depthwise convolutions introduce
+      \(3k^2C\) parameters for a kernel of size \(k \times k\), resulting in
+      linear parameter complexity with respect to the number of channels.
+    </p>
+
+  </div>
+
+</section>
+
+
+<section class="section" id="results">
+
+  <h2>Results</h2>
+
+  <p>
+    We evaluate CASSP on ImageNet-1K image classification using MobileNetV2,
+    ResNet-18, and ResNet-50, as well as object detection on MS COCO using
+    Faster R-CNN and Mask R-CNN. The experiments compare CASSP with
+    conventional lightweight channel-attention mechanisms under the same
+    backbone settings.
+  </p>
+
+
+  <h3>Image Classification</h3>
+
+  <p>
+    CASSP provides competitive classification performance across the evaluated
+    architectures while maintaining a small computational overhead. Its results
+    are particularly consistent with the lightweight design objective, adding
+    only a small number of parameters and GFLOPs to the corresponding
+    backbone.
+  </p>
+
+  <div class="table-wrap">
+
+    <table>
+
+      <caption>
+        ImageNet-1K classification results. Parameters, GFLOPs, and
+        Top-1/Top-5 accuracy are reported.
+      </caption>
+
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th># Param. (M)</th>
+          <th>GFLOPs</th>
+          <th>Top-1 (%)</th>
+          <th>Top-5 (%)</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr>
+          <td>MobileNetV2</td>
+          <td>3.34</td>
+          <td>0.320</td>
+          <td>69.52</td>
+          <td>89.21</td>
+        </tr>
+
+        <tr>
+          <td>+ CBAM</td>
+          <td>3.40</td>
+          <td>0.331</td>
+          <td>69.94</td>
+          <td>89.46</td>
+        </tr>
+
+        <tr>
+          <td>+ ECA-Net</td>
+          <td>3.34</td>
+          <td>0.321</td>
+          <td>70.41</td>
+          <td>90.09</td>
+        </tr>
+
+        <tr>
+          <td><strong>+ CASSP</strong></td>
+          <td>3.38</td>
+          <td>0.327</td>
+          <td>70.38</td>
+          <td>89.87</td>
+        </tr>
+
+        <tr class="separator">
+          <td>ResNet-18</td>
+          <td>11.69</td>
+          <td>1.825</td>
+          <td>69.96</td>
+          <td>89.10</td>
+        </tr>
+
+        <tr>
+          <td>+ CBAM</td>
+          <td>11.78</td>
+          <td>1.829</td>
+          <td>70.48</td>
+          <td>89.52</td>
+        </tr>
+
+        <tr>
+          <td>+ ECA-Net</td>
+          <td>11.69</td>
+          <td>1.825</td>
+          <td>70.52</td>
+          <td>89.48</td>
+        </tr>
+
+        <tr>
+          <td><strong>+ CASSP</strong></td>
+          <td>11.74</td>
+          <td>1.828</td>
+          <td>70.66</td>
+          <td>89.71</td>
+        </tr>
+
+        <tr class="separator">
+          <td>ResNet-50</td>
+          <td>25.56</td>
+          <td>4.132</td>
+          <td>76.01</td>
+          <td>92.89</td>
+        </tr>
+
+        <tr>
+          <td>+ CBAM</td>
+          <td>28.09</td>
+          <td>4.161</td>
+          <td>76.54</td>
+          <td>93.24</td>
+        </tr>
+
+        <tr>
+          <td>+ ECA-Net</td>
+          <td>25.56</td>
+          <td>4.133</td>
+          <td>76.63</td>
+          <td>93.24</td>
+        </tr>
+
+        <tr>
+          <td><strong>+ CASSP</strong></td>
+          <td>26.03</td>
+          <td>4.144</td>
+          <td>77.11</td>
+          <td>93.52</td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <h3>Qualitative Analysis</h3>
+
+  <p>
+    Because CASSP produces spatially varying attention maps, its behavior can
+    also be inspected directly. We use Grad-CAM to compare the spatial
+    representations learned by the baseline, CBAM, and CASSP-equipped
+    ResNet-50 models.
+  </p>
+
+  <div class="results-grid">
+
+    <figure class="figure">
+      <img
+        src="figs/cassp43.jpg"
+        alt="CASSP qualitative visualization."
+      >
+    </figure>
+
+    <figure class="figure">
+      <img
+        src="figs/gradcams.jpg"
+        alt="Grad-CAM comparison between baseline, CBAM, and CASSP."
+      >
+    </figure>
+
+  </div>
+
+  <p>
+    The visualizations illustrate the spatial selectivity learned by the
+    different attention mechanisms. CASSP also allows the attention maps
+    generated by the module itself to be visualized, providing a direct view
+    of its spatially structured channel modulation.
+  </p>
+
+
+  <figure class="figure qualitative">
+
+    <img
+      src="figs/attention_view.png"
+      alt="Mean CASSP attention maps for ImageNet validation images."
+    >
+
+    <figcaption>
+      Mean attention maps produced by CASSP for representative ImageNet-1K
+      validation images. The maps illustrate how the module distributes its
+      response across spatial regions.
+    </figcaption>
+
+  </figure>
+
+
+  <h3>Object Detection</h3>
+
+  <p>
+    CASSP is also evaluated on MS COCO using Faster R-CNN and Mask R-CNN
+    with ResNet-50-FPN backbones. Across both detection frameworks, CASSP
+    provides competitive detection performance while introducing only a
+    small computational overhead relative to the baseline.
+  </p>
+
+
+  <div class="table-wrap">
+
+    <table>
+
+      <caption>
+        MS COCO object detection results using ResNet-50-FPN.
+      </caption>
+
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Detector</th>
+          <th># Param. (M)</th>
+          <th>GFLOPs</th>
+          <th>AP</th>
+          <th>AP<sub>50</sub></th>
+          <th>AP<sub>75</sub></th>
+          <th>AP<sub>S</sub></th>
+          <th>AP<sub>M</sub></th>
+          <th>AP<sub>L</sub></th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr>
+          <td>ResNet-50</td>
+          <td>Faster R-CNN</td>
+          <td>41.53</td>
+          <td>207.07</td>
+          <td>36.4</td>
+          <td>58.2</td>
+          <td>39.2</td>
+          <td>21.8</td>
+          <td>40.0</td>
+          <td>46.2</td>
+        </tr>
+
+        <tr>
+          <td>+ CBAM</td>
+          <td>Faster R-CNN</td>
+          <td>44.05</td>
+          <td>211.23</td>
+          <td>37.5</td>
+          <td>60.0</td>
+          <td>40.7</td>
+          <td>22.9</td>
+          <td>41.8</td>
+          <td>48.2</td>
+        </tr>
+
+        <tr>
+          <td>+ ECA-Net</td>
+          <td>Faster R-CNN</td>
+          <td>41.53</td>
+          <td>207.18</td>
+          <td>38.1</td>
+          <td>60.8</td>
+          <td>40.8</td>
+          <td>23.4</td>
+          <td>42.2</td>
+          <td>48.0</td>
+        </tr>
+
+        <tr>
+          <td><strong>+ CASSP</strong></td>
+          <td>Faster R-CNN</td>
+          <td>41.94</td>
+          <td>209.15</td>
+          <td>38.2</td>
+          <td>60.8</td>
+          <td>41.1</td>
+          <td>24.1</td>
+          <td>42.8</td>
+          <td>48.2</td>
+        </tr>
+
+        <tr class="separator">
+          <td>ResNet-50</td>
+          <td>Mask R-CNN</td>
+          <td>44.18</td>
+          <td>275.58</td>
+          <td>37.2</td>
+          <td>58.7</td>
+          <td>40.4</td>
+          <td>22.1</td>
+          <td>40.9</td>
+          <td>48.1</td>
+        </tr>
+
+        <tr>
+          <td>+ CBAM</td>
+          <td>Mask R-CNN</td>
+          <td>46.70</td>
+          <td>276.03</td>
+          <td>38.8</td>
+          <td>60.9</td>
+          <td>42.1</td>
+          <td>23.4</td>
+          <td>42.7</td>
+          <td>50.0</td>
+        </tr>
+
+        <tr>
+          <td>+ ECA-Net</td>
+          <td>Mask R-CNN</td>
+          <td>44.18</td>
+          <td>275.69</td>
+          <td>39.0</td>
+          <td>61.3</td>
+          <td>42.1</td>
+          <td>24.2</td>
+          <td>42.8</td>
+          <td>49.9</td>
+        </tr>
+
+        <tr>
+          <td><strong>+ CASSP</strong></td>
+          <td>Mask R-CNN</td>
+          <td>44.59</td>
+          <td>275.81</td>
+          <td>39.1</td>
+          <td>61.5</td>
+          <td>42.2</td>
+          <td>24.0</td>
+          <td>42.4</td>
+          <td>50.1</td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <section class="hero">
+
+  <h1>
+    Channel Attention with Spatial Structure Preservation
+    <br>
+    through QKV Decomposition
+  </h1>
+
+  <div class="venue">Computer Vision</div>
+
+  <div class="authors" aria-label="Authors and affiliations">
+
+    <div class="author">
+      <span class="author-name">Author Name</span>
+      <span class="author-affiliation">Institution</span>
+    </div>
+
+    <div class="author">
+      <span class="author-name">Author Name</span>
+      <span class="author-affiliation">Institution</span>
+    </div>
+
+  </div>
+
+  <div class="links">
+    <a class="button" href="#paper">Paper</a>
+  </div>
+
+</section>
+
+
+<figure class="figure teaser">
+  <img
+    src="figs/teaser.png"
+    alt="Comparison between conventional channel attention and CASSP."
+  >
+
+  <figcaption>
+    CASSP preserves the spatial structure of feature maps while computing
+    location-wise channel attention with linear complexity.
+  </figcaption>
+</figure>
+
+
+<section class="section" id="overview">
+
+  <h2>Overview</h2>
+
+  <p class="lede">
+    Lightweight channel attention mechanisms such as SENet, CBAM, and ECA-Net
+    typically compress spatial dimensions into a single descriptor, assigning
+    one attention weight to each channel. While computationally efficient,
+    this makes the modulation uniform across all spatial locations.
+  </p>
+
+  <p>
+    <strong>Channel Attention with Spatial Structure Preservation (CASSP)</strong>
+    explores an intermediate alternative between conventional channel attention
+    and full spatial self-attention. Instead of collapsing the spatial dimensions,
+    CASSP maintains the spatial structure of each channel and produces
+    location-wise channel attention maps.
+  </p>
+
+  <p>
+    CASSP is inspired by the Query-Key-Value decomposition used in Transformer
+    architectures. Three depthwise convolutions generate spatially structured
+    Query, Key, and Value representations. Cross-channel information is then
+    aggregated without constructing a quadratic token-to-token attention matrix.
+  </p>
+
+  <div class="key-points" aria-label="Main properties of CASSP">
+
+    <div>
+      <strong>Spatially structured</strong>
+      <span>Attention weights vary across spatial locations within each channel.</span>
+    </div>
+
+    <div>
+      <strong>Lightweight</strong>
+      <span>Uses depthwise convolutions with linear parameter complexity in the number of channels.</span>
+    </div>
+
+    <div>
+      <strong>QKV-inspired</strong>
+      <span>Uses Query, Key, and Value representations while retaining the locality of CNNs.</span>
+    </div>
+
+  </div>
+
+</section>
+
+
+<section class="section" id="method">
+
+  <h2>Method</h2>
+
+  <p>
+    CASSP starts from an input feature map and optionally reduces its spatial
+    resolution before computing attention. Three independent depthwise
+    convolutions generate the Query, Key, and Value representations while
+    preserving the spatial organization of each channel.
+  </p>
+
+  <figure class="figure">
+    <img
+      src="figs/method.png"
+      alt="CASSP architecture and QKV-based attention computation."
+    >
+
+    <figcaption>
+      CASSP preserves spatial structure throughout the attention computation.
+      Query, Key, and Value maps are generated independently for each channel,
+      followed by cross-channel Key aggregation and spatially varying gating.
+    </figcaption>
+  </figure>
+
+  <div class="method-properties">
+
+    <p>
+      <strong>Spatial structure preservation.</strong>
+      Unlike global pooling-based channel attention, CASSP retains a
+      two-dimensional representation throughout the attention computation.
+      Consequently, different spatial regions can receive different
+      channel-wise modulation.
+    </p>
+
+    <p>
+      <strong>QKV decomposition.</strong>
+      Query, Key, and Value representations are generated using independent
+      depthwise convolutions. For each channel, its Query representation is
+      combined element-wise with an aggregated Key representation from the
+      other channels.
+    </p>
+
+    <p>
+      <strong>Efficient computation.</strong>
+      The module avoids constructing a dense spatial attention matrix.
+      Its three depthwise convolutions introduce
+      \(3k^2C\) parameters for a kernel of size \(k \times k\), resulting in
+      linear parameter complexity with respect to the number of channels.
+    </p>
+
+  </div>
+
+</section>
+
+
+<section class="section" id="results">
+
+  <h2>Results</h2>
+
+  <p>
+    We evaluate CASSP on ImageNet-1K image classification using MobileNetV2,
+    ResNet-18, and ResNet-50, as well as object detection on MS COCO using
+    Faster R-CNN and Mask R-CNN. The experiments compare CASSP with
+    conventional lightweight channel-attention mechanisms under the same
+    backbone settings.
+  </p>
+
+
+  <h3>Image Classification</h3>
+
+  <p>
+    CASSP provides competitive classification performance across the evaluated
+    architectures while maintaining a small computational overhead. Its results
+    are particularly consistent with the lightweight design objective, adding
+    only a small number of parameters and GFLOPs to the corresponding
+    backbone.
+  </p>
+
+  <div class="table-wrap">
+
+    <table>
+
+      <caption>
+        ImageNet-1K classification results. Parameters, GFLOPs, and
+        Top-1/Top-5 accuracy are reported.
+      </caption>
+
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th># Param. (M)</th>
+          <th>GFLOPs</th>
+          <th>Top-1 (%)</th>
+          <th>Top-5 (%)</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr>
+          <td>MobileNetV2</td>
+          <td>3.34</td>
+          <td>0.320</td>
+          <td>69.52</td>
+          <td>89.21</td>
+        </tr>
+
+        <tr>
+          <td>+ CBAM</td>
+          <td>3.40</td>
+          <td>0.331</td>
+          <td>69.94</td>
+          <td>89.46</td>
+        </tr>
+
+        <tr>
+          <td>+ ECA-Net</td>
+          <td>3.34</td>
+          <td>0.321</td>
+          <td>70.41</td>
+          <td>90.09</td>
+        </tr>
+
+        <tr>
+          <td><strong>+ CASSP</strong></td>
+          <td>3.38</td>
+          <td>0.327</td>
+          <td>70.38</td>
+          <td>89.87</td>
+        </tr>
+
+        <tr class="separator">
+          <td>ResNet-18</td>
+          <td>11.69</td>
+          <td>1.825</td>
+          <td>69.96</td>
+          <td>89.10</td>
+        </tr>
+
+        <tr>
+          <td>+ CBAM</td>
+          <td>11.78</td>
+          <td>1.829</td>
+          <td>70.48</td>
+          <td>89.52</td>
+        </tr>
+
+        <tr>
+          <td>+ ECA-Net</td>
+          <td>11.69</td>
+          <td>1.825</td>
+          <td>70.52</td>
+          <td>89.48</td>
+        </tr>
+
+        <tr>
+          <td><strong>+ CASSP</strong></td>
+          <td>11.74</td>
+          <td>1.828</td>
+          <td>70.66</td>
+          <td>89.71</td>
+        </tr>
+
+        <tr class="separator">
+          <td>ResNet-50</td>
+          <td>25.56</td>
+          <td>4.132</td>
+          <td>76.01</td>
+          <td>92.89</td>
+        </tr>
+
+        <tr>
+          <td>+ CBAM</td>
+          <td>28.09</td>
+          <td>4.161</td>
+          <td>76.54</td>
+          <td>93.24</td>
+        </tr>
+
+        <tr>
+          <td>+ ECA-Net</td>
+          <td>25.56</td>
+          <td>4.133</td>
+          <td>76.63</td>
+          <td>93.24</td>
+        </tr>
+
+        <tr>
+          <td><strong>+ CASSP</strong></td>
+          <td>26.03</td>
+          <td>4.144</td>
+          <td>77.11</td>
+          <td>93.52</td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <h3>Qualitative Analysis</h3>
+
+  <p>
+    Because CASSP produces spatially varying attention maps, its behavior can
+    also be inspected directly. We use Grad-CAM to compare the spatial
+    representations learned by the baseline, CBAM, and CASSP-equipped
+    ResNet-50 models.
+  </p>
+
+  <div class="results-grid">
+
+    <figure class="figure">
+      <img
+        src="figs/cassp43.jpg"
+        alt="CASSP qualitative visualization."
+      >
+    </figure>
+
+    <figure class="figure">
+      <img
+        src="figs/gradcams.jpg"
+        alt="Grad-CAM comparison between baseline, CBAM, and CASSP."
+      >
+    </figure>
+
+  </div>
+
+  <p>
+    The visualizations illustrate the spatial selectivity learned by the
+    different attention mechanisms. CASSP also allows the attention maps
+    generated by the module itself to be visualized, providing a direct view
+    of its spatially structured channel modulation.
+  </p>
+
+
+  <figure class="figure qualitative">
+
+    <img
+      src="figs/attention_view.png"
+      alt="Mean CASSP attention maps for ImageNet validation images."
+    >
+
+    <figcaption>
+      Mean attention maps produced by CASSP for representative ImageNet-1K
+      validation images. The maps illustrate how the module distributes its
+      response across spatial regions.
+    </figcaption>
+
+  </figure>
+
+
+  <h3>Object Detection</h3>
+
+  <p>
+    CASSP is also evaluated on MS COCO using Faster R-CNN and Mask R-CNN
+    with ResNet-50-FPN backbones. Across both detection frameworks, CASSP
+    provides competitive detection performance while introducing only a
+    small computational overhead relative to the baseline.
+  </p>
+
+
+  <div class="table-wrap">
+
+    <table>
+
+      <caption>
+        MS COCO object detection results using ResNet-50-FPN.
+      </caption>
+
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Detector</th>
+          <th># Param. (M)</th>
+          <th>GFLOPs</th>
+          <th>AP</th>
+          <th>AP<sub>50</sub></th>
+          <th>AP<sub>75</sub></th>
+          <th>AP<sub>S</sub></th>
+          <th>AP<sub>M</sub></th>
+          <th>AP<sub>L</sub></th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr>
+          <td>ResNet-50</td>
+          <td>Faster R-CNN</td>
+          <td>41.53</td>
+          <td>207.07</td>
+          <td>36.4</td>
+          <td>58.2</td>
+          <td>39.2</td>
+          <td>21.8</td>
+          <td>40.0</td>
+          <td>46.2</td>
+        </tr>
+
+        <tr>
+          <td>+ CBAM</td>
+          <td>Faster R-CNN</td>
+          <td>44.05</td>
+          <td>211.23</td>
+          <td>37.5</td>
+          <td>60.0</td>
+          <td>40.7</td>
+          <td>22.9</td>
+          <td>41.8</td>
+          <td>48.2</td>
+        </tr>
+
+        <tr>
+          <td>+ ECA-Net</td>
+          <td>Faster R-CNN</td>
+          <td>41.53</td>
+          <td>207.18</td>
+          <td>38.1</td>
+          <td>60.8</td>
+          <td>40.8</td>
+          <td>23.4</td>
+          <td>42.2</td>
+          <td>48.0</td>
+        </tr>
+
+        <tr>
+          <td><strong>+ CASSP</strong></td>
+          <td>Faster R-CNN</td>
+          <td>41.94</td>
+          <td>209.15</td>
+          <td>38.2</td>
+          <td>60.8</td>
+          <td>41.1</td>
+          <td>24.1</td>
+          <td>42.8</td>
+          <td>48.2</td>
+        </tr>
+
+        <tr class="separator">
+          <td>ResNet-50</td>
+          <td>Mask R-CNN</td>
+          <td>44.18</td>
+          <td>275.58</td>
+          <td>37.2</td>
+          <td>58.7</td>
+          <td>40.4</td>
+          <td>22.1</td>
+          <td>40.9</td>
+          <td>48.1</td>
+        </tr>
+
+        <tr>
+          <td>+ CBAM</td>
+          <td>Mask R-CNN</td>
+          <td>46.70</td>
+          <td>276.03</td>
+          <td>38.8</td>
+          <td>60.9</td>
+          <td>42.1</td>
+          <td>23.4</td>
+          <td>42.7</td>
+          <td>50.0</td>
+        </tr>
+
+        <tr>
+          <td>+ ECA-Net</td>
+          <td>Mask R-CNN</td>
+          <td>44.18</td>
+          <td>275.69</td>
+          <td>39.0</td>
+          <td>61.3</td>
+          <td>42.1</td>
+          <td>24.2</td>
+          <td>42.8</td>
+          <td>49.9</td>
+        </tr>
+
+        <tr>
+          <td><strong>+ CASSP</strong></td>
+          <td>Mask R-CNN</td>
+          <td>44.59</td>
+          <td>275.81</td>
+          <td>39.1</td>
+          <td>61.5</td>
+          <td>42.2</td>
+          <td>24.0</td>
+          <td>42.4</td>
+          <td>50.1</td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <p>
+    On Faster R-CNN, CASSP achieves an AP of 38.2, compared with 37.5 for
+    CBAM and 38.1 for ECA-Net. On Mask R-CNN, CASSP reaches 39.1 AP,
+    compared with 38.8 for CBAM and 39.0 for ECA-Net. These results place
+    CASSP in a competitive range with the evaluated lightweight attention
+    mechanisms while retaining its spatially structured formulation.
+  </p>
+
+</section>
+
+
+<section class="section" id="paper">
+
+  <h2>Paper</h2>
+
+  <p>
+    The complete paper describes the CASSP formulation, computational
+    complexity, ImageNet-1K classification experiments, MS COCO detection
+    experiments, and qualitative analysis.
+  </p>
+
+  <div class="links">
+    <a class="button" href="#">Paper</a>
+  </div>
+
+</section>
+
+
+<section class="section" id="citation">
+
+  <h2>Citation</h2>
+
+  <pre><code>@inproceedings{cassp,
+
+title={CASSP: Channel Attention with Spatial Structure Preservation through QKV Decomposition},
+author={Guilherme D. N. de Abreu and Nina S. T. Hirata},
+booktitle={},
+year={2026}
+}</code></pre>
+
+</section>
+
+</main>
+
+<footer>
+
+<div class="wrap footer-inner">
+
+  <span>CASSP</span>
+
+  <span>
+    <a href="#paper">Paper</a>
+  </span>
+
+</div>
+
+</footer>
+
+</body>
+
+</html>
