@@ -66,8 +66,13 @@ letter-spacing: -0.02em;
 
 .topbar nav {
 display: flex;
+align-items: center;
 gap: 20px;
 font-size: 14px;
+}
+
+.topbar nav a[aria-disabled="true"] {
+cursor: default;
 }
 
 /* ---------- Hero ---------- */
@@ -134,18 +139,25 @@ margin-top: 24px;
 display: inline-flex;
 align-items: center;
 justify-content: center;
-min-width: 82px;
-padding: 8px 15px;
+min-width: 78px;
+padding: 8px 16px;
 border: 1px solid #cfcfcf;
 border-radius: 6px;
+background: #fff;
 color: var(--text);
+font-family: inherit;
 font-size: 14px;
 font-weight: 600;
+line-height: 1.5;
 }
 
 .button:hover {
 border-color: #999;
 text-decoration: none;
+}
+
+.button[aria-disabled="true"] {
+cursor: default;
 }
 
 .button.primary {
